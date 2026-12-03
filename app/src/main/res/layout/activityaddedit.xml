@@ -40,32 +40,51 @@
             android:inputType="text"
             android:textStyle="italic" />
 
-        <EditText
-            android:id="@+id/priceInput"
+        <Button
+            android:id="@+id/buttonLoc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ems="10"
-            android:fontFamily="sans-serif-light"
-            android:hint="Price (€)"
-            android:inputType="numberDecimal"
-            android:textStyle="italic" />
+            android:layout_marginBottom="8dp"
+            android:text="Select On Map" />
 
-        <EditText
-            android:id="@+id/distanceInput"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"
-            android:fontFamily="sans-serif-light"
-            android:hint="Distance (km)"
-            android:inputType="numberDecimal"
-            android:textStyle="italic" />
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/distanceInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="0dp"
+                android:layout_weight="1"
+                android:ems="10"
+                android:fontFamily="sans-serif-light"
+                android:hint="Distance (km)"
+                android:inputType="numberDecimal"
+                android:textStyle="italic" />
+
+            <EditText
+                android:id="@+id/priceInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:ems="10"
+                android:fontFamily="sans-serif-light"
+                android:hint="Price (€)"
+                android:inputType="numberDecimal"
+                android:textStyle="italic" />
+        </LinearLayout>
 
         <ImageView
             android:id="@+id/imageViewAdd"
             android:layout_width="match_parent"
-            android:layout_height="180dp"
+            android:layout_height="120dp"
             android:adjustViewBounds="true"
-            android:scaleType="centerCrop"
+            android:scaleType="centerInside"
             app:srcCompat="@android:drawable/ic_menu_gallery" />
 
         <Button
