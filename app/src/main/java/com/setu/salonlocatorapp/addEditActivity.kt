@@ -12,6 +12,7 @@ import android.widget.RatingBar
 import android.net.Uri
 import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
 
 class AddEditActivity : AppCompatActivity() {
 
@@ -26,6 +27,10 @@ class AddEditActivity : AppCompatActivity() {
     private var editingId: Long? = null
     private lateinit var imagePreview: ImageView
     private var selectedImageUri: Uri? = null
+
+    // Stores the coordinates selected from the map
+    private var selectedLatitude: Double? = null
+    private var selectedLongitude: Double? = null
 
     val imagePicker =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -49,9 +54,28 @@ class AddEditActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         createUserInterface()
+        // Gets the coordinates back from the map
+        val mapPicker =
+
+            registerForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                if (result.resultCode == RESULT_OK) {
+                    val data = result.data ?: return@registerForActivityResult
+
+                    selectedLatitude = data.getDoubleExtra("latitude", 0.0)
+                    selectedLongitude = data.getDoubleExtra("longitude", 0.0)
+                }
+
+            }
 
         // if ID is missing, it means adding new salon
         editingId = intent.getLongExtra("id", -1L)
+        // Opens the map so the user can select a salon location
+        findViewById<Button>(R.id.buttonLoc).setOnClickListener {
+            val intent = Intent(this, MapPickerActivity::class.java)
+            mapPicker.launch(intent)
+        }
 
         if (editingId != -1L) {
             findViewById<TextView>(R.id.formTitle).text = "Edit Salon"
@@ -167,7 +191,11 @@ class AddEditActivity : AppCompatActivity() {
                     distanceKm = distance,
                     personalRating = personalRating,
                     personalReview = personalReview,
-                    imageUri = selectedImageUri?.toString()
+                    imageUri = selectedImageUri?.toString(),
+
+                    // Saves the location selected on the map
+                    latitude = selectedLatitude,
+                    longitude = selectedLongitude
                 )
 
                 AppData.salons.create(salon) //add salon to shared in-memory store
@@ -205,7 +233,11 @@ class AddEditActivity : AppCompatActivity() {
                     visited = existingSalon.visited,
                     personalRating = personalRating,
                     personalReview = personalReview,
-                    imageUri = selectedImageUri?.toString()
+                    imageUri = selectedImageUri?.toString(),
+
+                    // Keeps the existing location unless a new one is selected
+                    latitude = selectedLatitude ?: existingSalon.latitude,
+                    longitude = selectedLongitude ?: existingSalon.longitude
                 )
 
                 AppData.salons.update(salon)
