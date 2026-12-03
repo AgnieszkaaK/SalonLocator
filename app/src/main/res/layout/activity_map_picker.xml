@@ -14,8 +14,15 @@
     <!-- Confirms the selected location -->
     <Button
         android:id="@+id/confirmLocationButton"
-        android:layout_width="match_parent"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="220dp"
         android:layout_height="wrap_content"
-        android:text="Use This Location" />
+        android:layout_gravity="center"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="50dp"
+        android:backgroundTint="?attr/colorPrimaryContainer"
+        android:text="Use This Location"
+        android:textAllCaps="false"
+        android:textColor="?attr/colorPrimary" />
 
 </LinearLayout>
