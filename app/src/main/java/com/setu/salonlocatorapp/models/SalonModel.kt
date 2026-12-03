@@ -8,5 +8,21 @@ data class SalonModel(
     var distanceKm: Double = 0.0,
     var visited: Boolean = false,
     var personalRating: Int = 0,
-    var personalReview: String = ""
-)
+    var personalReview: String = "",
+    var imageUri: String? = null
+) {
+    fun validate() {
+        require(name.isNotBlank()) {
+            "Salon name is required."
+        }
+        require(location.isNotBlank()) {
+            "Location is required."
+        }
+        require(price.isFinite() && price >= 0) {
+            "Price must be 0 or more."
+        }
+        require(distanceKm.isFinite() && distanceKm >= 0) {
+            "Distance must be 0 or more."
+        }
+    }
+}

@@ -9,6 +9,10 @@ import androidx.appcompat.app.AppCompatActivity
 import com.setu.salonlocatorapp.models.SalonModel
 import timber.log.Timber
 import android.widget.RatingBar
+import android.net.Uri
+import android.widget.ImageView
+import androidx.activity.result.contract.ActivityResultContracts
+
 class AddEditActivity : AppCompatActivity() {
 
     //fields initialised when interface is created
@@ -20,6 +24,26 @@ class AddEditActivity : AppCompatActivity() {
     private lateinit var personalRatingInput: RatingBar
     private lateinit var personalReviewInput: EditText
     private var editingId: Long? = null
+    private lateinit var imagePreview: ImageView
+    private var selectedImageUri: Uri? = null
+
+    val imagePicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri != null) {
+                // Keep access to the document URI for later use, when supported.
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                } catch (_: SecurityException) {
+                    // Some providers may not grant persistable access.
+                }
+
+                selectedImageUri = uri
+                imagePreview.setImageURI(uri)
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,8 +73,14 @@ class AddEditActivity : AppCompatActivity() {
 
         // distance is entered in kilometers
         distanceInput = findViewById(R.id.distanceInput)
+        imagePreview = findViewById(R.id.imageViewAdd)
 
-        personalRatingInput = findViewById(R.id.ratingBar) //connects the rating and review to the controls in layout
+        findViewById<Button>(R.id.imagePickButton).setOnClickListener {
+            imagePicker.launch(arrayOf("image/*"))
+        }
+
+        personalRatingInput =
+            findViewById(R.id.ratingBar) //connects the rating and review to the controls in layout
         personalReviewInput = findViewById(R.id.reviewInput)
 
         val saveButton = findViewById<Button>(R.id.saveButton)
@@ -87,8 +117,16 @@ class AddEditActivity : AppCompatActivity() {
         locationInput.setText(salon.location)
         priceInput.setText(salon.price.toString())
         distanceInput.setText(salon.distanceKm.toString())
-        personalRatingInput.rating = salon.personalRating.toFloat() //sets stars to save rating. Ratingbar needs a float
+        personalRatingInput.rating =
+            salon.personalRating.toFloat() //sets stars to save rating. Ratingbar needs a float
         personalReviewInput.setText(salon.personalReview)
+        selectedImageUri = salon.imageUri?.let { Uri.parse(it) }
+
+        if (selectedImageUri != null) {
+            imagePreview.setImageURI(selectedImageUri)
+        } else {
+            imagePreview.setImageResource(android.R.drawable.ic_menu_gallery)
+        }
     }
 
     private fun saveSalon() { //reads text and removes any spaces from start or end
@@ -120,64 +158,74 @@ class AddEditActivity : AppCompatActivity() {
             distanceInput.error = "Enter a valid distance of 0 or more"
             return
         }
-
+        try {
         if (editingId == null || editingId == -1L) {
+                val salon = SalonModel(
+                    name = name,
+                    location = location,
+                    price = price,
+                    distanceKm = distance,
+                    personalRating = personalRating,
+                    personalReview = personalReview,
+                    imageUri = selectedImageUri?.toString()
+                )
 
-            val salon = SalonModel(
-                name = name,
-                location = location,
-                price = price,
-                distanceKm = distance,
-                personalRating = personalRating,
-                personalReview = personalReview
-            )
+                AppData.salons.create(salon) //add salon to shared in-memory store
+                Timber.d("Created salon id=${salon.id}")
 
-            AppData.salons.create(salon) //add salon to shared in-memory store
-            Timber.d("Created salon id=${salon.id}")
-
-            Toast.makeText( //confirm success and return to the previous screen
-                this,
-                "Salon created",
-                Toast.LENGTH_SHORT
-            ).show()
-
-        } else {
-
-            val existingSalon = AppData.salons.findOne(editingId!!) // finds the saved salon so editing its details keeps its visited status, rating and review
-
-            if (existingSalon == null) {
-                Toast.makeText(
+                Toast.makeText( //confirm success and return to the previous screen
                     this,
-                    "Salon not found",
+                    "Salon created",
                     Toast.LENGTH_SHORT
                 ).show()
 
-                finish()
-                return
+            } else {
+
+                val existingSalon =
+                    AppData.salons.findOne(editingId!!) // finds the saved salon so editing its details keeps its visited status, rating and review
+
+                if (existingSalon == null) {
+                    Toast.makeText(
+                        this,
+                        "Salon not found",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    finish()
+                    return
+                }
+
+                // keeps the same ID and preserves fields not edited by this form
+                val salon = SalonModel(
+                    id = editingId!!,
+                    name = name,
+                    location = location,
+                    price = price,
+                    distanceKm = distance,
+                    visited = existingSalon.visited,
+                    personalRating = personalRating,
+                    personalReview = personalReview,
+                    imageUri = selectedImageUri?.toString()
+                )
+
+                AppData.salons.update(salon)
+                Timber.d("Updated salon id=${salon.id}")
+
+                Toast.makeText(
+                    this,
+                    "Salon updated",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
 
-            // keeps the same ID and preserves fields not edited by this form
-            val salon = SalonModel(
-                id = editingId!!,
-                name = name,
-                location = location,
-                price = price,
-                distanceKm = distance,
-                visited = existingSalon.visited,
-                personalRating = personalRating,
-                personalReview = personalReview
-            )
+            finish()
 
-            AppData.salons.update(salon)
-            Timber.d("Updated salon id=${salon.id}")
-
+        } catch (e: IllegalArgumentException) {
             Toast.makeText(
                 this,
-                "Salon updated",
-                Toast.LENGTH_SHORT
+                e.message ?: "Please check the entered values.",
+                Toast.LENGTH_LONG
             ).show()
         }
-
-        finish()
     }
 }
