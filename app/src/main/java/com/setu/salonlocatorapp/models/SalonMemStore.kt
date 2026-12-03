@@ -12,13 +12,15 @@ class SalonMemStore : SalonStore {
         return salons
     }
 
-    override fun create(salon: SalonModel) { //when salon gets added, the counter is increased by 1 and assigns the new ID to the salon
+    override fun create(salon: SalonModel) {
+        salon.validate()
         salon.id = lastId.incrementAndGet()
-        salons.add(salon) //add the salon to the in-memory state
+        salons.add(salon)
         Timber.d("Memory store: created salon id=${salon.id}")
     }
 
     override fun update(salon: SalonModel): Boolean {
+        salon.validate()
         val foundSalon = findOne(salon.id)
 
         return if (foundSalon != null) {
@@ -29,6 +31,7 @@ class SalonMemStore : SalonStore {
             foundSalon.visited = salon.visited
             foundSalon.personalRating = salon.personalRating
             foundSalon.personalReview = salon.personalReview
+            foundSalon.imageUri = salon.imageUri
             Timber.d("Memory store: updated salon id=${salon.id}")
             true
         } else {

@@ -7,6 +7,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.setu.salonlocatorapp.models.SalonModel
 import timber.log.Timber
+import android.widget.ImageView
+import android.net.Uri
 class SalonAdapter(
     private var salons: List<SalonModel>,
     private val listener: OnSalonListener
@@ -15,6 +17,8 @@ class SalonAdapter(
     // Holds references to the controls in one salon row
     class SalonViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
+        val markImage: ImageView =
+            itemView.findViewById(R.id.markImage)
 
         val nameText: TextView =
             itemView.findViewById(R.id.nameText)
@@ -54,6 +58,15 @@ class SalonAdapter(
     ) {
 
         val salon = salons[position]
+        val imageUri = salon.imageUri?.let { Uri.parse(it) }
+
+        if (imageUri != null) {
+            holder.markImage.setImageURI(imageUri)
+        } else {
+            holder.markImage.setImageResource(
+                android.R.drawable.ic_menu_gallery
+            )
+        }
 
         holder.nameText.text =
             "${salon.id}: ${salon.name}"

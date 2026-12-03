@@ -21,6 +21,12 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <ImageView
+                android:id="@+id/markImage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:srcCompat="@android:drawable/ic_menu_gallery" />
+
             <TextView
                 android:id="@+id/nameText"
                 android:layout_width="match_parent"

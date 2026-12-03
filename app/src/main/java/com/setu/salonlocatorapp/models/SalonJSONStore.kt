@@ -26,15 +26,17 @@ class SalonJSONStore(context: Context) : SalonStore {
         return salons
     }
 
-    override fun create(salon: SalonModel) { //when salon gets added, the counter is increased by 1 and assigns the new ID to the salon
+    override fun create(salon: SalonModel) {
+        salon.validate()
         salon.id = lastId.incrementAndGet()
-        salons.add(salon) //add the salon to the in-memory state
+        salons.add(salon)
         save()
 
         Timber.d("JSON store: created salon id=${salon.id}")
     }
 
     override fun update(salon: SalonModel): Boolean {
+        salon.validate()
         val foundSalon = findOne(salon.id)
 
         return if (foundSalon != null) {
@@ -45,8 +47,10 @@ class SalonJSONStore(context: Context) : SalonStore {
             foundSalon.visited = salon.visited
             foundSalon.personalRating = salon.personalRating
             foundSalon.personalReview = salon.personalReview
+            foundSalon.imageUri = salon.imageUri
             save()
-            Timber.d("Memory store: updated salon id=${salon.id}")
+
+            Timber.d("JSON store: updated salon id=${salon.id}")
             true
         } else {
             false
