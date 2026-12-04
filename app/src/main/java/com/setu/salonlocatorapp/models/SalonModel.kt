@@ -9,7 +9,11 @@ data class SalonModel(
     var visited: Boolean = false,
     var personalRating: Int = 0,
     var personalReview: String = "",
-    var imageUri: String? = null
+    var imageUri: String? = null,
+
+// Stores the salon's position on the map
+    var latitude: Double? = null,
+    var longitude: Double? = null
 ) {
     fun validate() {
         require(name.isNotBlank()) {
