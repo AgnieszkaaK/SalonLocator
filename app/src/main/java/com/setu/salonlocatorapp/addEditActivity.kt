@@ -65,6 +65,8 @@ class AddEditActivity : AppCompatActivity() {
 
                     selectedLatitude = data.getDoubleExtra("latitude", 0.0)
                     selectedLongitude = data.getDoubleExtra("longitude", 0.0)
+                    // Shows that a location has been selected
+                    findViewById<Button>(R.id.buttonLoc).text = "✓ Location Selected"
                 }
 
             }
@@ -139,6 +141,13 @@ class AddEditActivity : AppCompatActivity() {
 
         nameInput.setText(salon.name)
         locationInput.setText(salon.location)
+        // Loads the saved coordinates when editing a salon
+        selectedLatitude = salon.latitude
+        selectedLongitude = salon.longitude
+
+        if (selectedLatitude != null && selectedLongitude != null) {
+            findViewById<Button>(R.id.buttonLoc).text = "✓ Location Selected"
+        }
         priceInput.setText(salon.price.toString())
         distanceInput.setText(salon.distanceKm.toString())
         personalRatingInput.rating =
