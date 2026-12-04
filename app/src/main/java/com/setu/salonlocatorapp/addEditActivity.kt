@@ -76,9 +76,19 @@ class AddEditActivity : AppCompatActivity() {
         // Opens the map so the user can select a salon location
         findViewById<Button>(R.id.buttonLoc).setOnClickListener {
             val intent = Intent(this, MapPickerActivity::class.java)
+
+            // Opens the map at the previously selected location
+            selectedLatitude?.let {
+                intent.putExtra("latitude", it)
+            }
+
+            selectedLongitude?.let {
+                intent.putExtra("longitude", it)
+            }
+            // Passes the salon name to the map
+            intent.putExtra("title", nameInput.text.toString())
             mapPicker.launch(intent)
         }
-
         if (editingId != -1L) {
             findViewById<TextView>(R.id.formTitle).text = "Edit Salon"
             loadExistingSalon(editingId!!)

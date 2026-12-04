@@ -11,7 +11,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
-
+import androidx.core.content.ContextCompat
 class MapPickerActivity : AppCompatActivity() {
 
     private lateinit var map: MapView
@@ -54,7 +54,8 @@ class MapPickerActivity : AppCompatActivity() {
             }
         }
 
-        map.overlays.add(MapEventsOverlay(receiver))
+        // Lets markers handle taps before the map picks a new spot
+        map.overlays.add(0, MapEventsOverlay(receiver))
         // Sends the selected coordinates back to the salon form
         findViewById<Button>(R.id.confirmLocationButton).setOnClickListener {
             val point = selectedPoint ?: return@setOnClickListener
@@ -74,13 +75,21 @@ class MapPickerActivity : AppCompatActivity() {
         if (marker == null) {
             marker = Marker(map).apply {
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+
+                // Uses a pink marker for the selected location
+                icon = ContextCompat.getDrawable(
+                    this@MapPickerActivity,
+                    R.drawable.ic_selected_location
+                )
             }
             map.overlays.add(marker)
         }
 
         // Moves the marker to the selected location
         marker?.position = point
-        marker?.title = "Selected location"
+        // Uses the salon name if one has been entered
+        marker?.title = intent.getStringExtra("title")
+            ?.takeIf { it.isNotBlank() } ?: "Selected location"
         map.invalidate()
     }
     // Resumes the map when the user returns to the screen
