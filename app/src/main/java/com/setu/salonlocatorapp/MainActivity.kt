@@ -23,7 +23,9 @@ class MainActivity : AppCompatActivity() {
         viewSalonsButton.setOnClickListener {
             startActivity(Intent(this, SalonListActivity::class.java))
         }
-
+        findViewById<Button>(R.id.viewSalonMapButton).setOnClickListener {
+            startActivity(Intent(this, MapListActivity::class.java))
+        }
         reviewSalonsButton.setOnClickListener {
             val reviewListIntent = Intent(this, SalonListActivity::class.java)
             reviewListIntent.putExtra("reviewMode", true)
