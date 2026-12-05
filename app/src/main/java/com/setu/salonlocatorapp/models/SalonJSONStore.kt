@@ -48,8 +48,11 @@ class SalonJSONStore(context: Context) : SalonStore {
             foundSalon.personalRating = salon.personalRating
             foundSalon.personalReview = salon.personalReview
             foundSalon.imageUri = salon.imageUri
-            save()
 
+            // Keeps the new map location when an existing salon is edited.
+            foundSalon.latitude = salon.latitude
+            foundSalon.longitude = salon.longitude
+            save()
             Timber.d("JSON store: updated salon id=${salon.id}")
             true
         } else {
