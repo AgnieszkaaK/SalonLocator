@@ -22,6 +22,10 @@ class AddEditActivity : AppCompatActivity() {
     private lateinit var imagePreview: ImageView
 
     private var editingId: Long? = null
+
+    // Uses the same salon store as the rest of the app.
+    private val presenter by lazy { SalonPresenter(AppData.salons) }
+
     private var selectedImageUri: Uri? = null
 
     // Stores the coordinates selected on the map.
@@ -142,6 +146,7 @@ class AddEditActivity : AppCompatActivity() {
     }
 
     private fun saveSalon() {
+        // Trims spaces from the start and end of both text fields.
         val name = nameInput.text.toString().trim()
         val location = locationInput.text.toString().trim()
 
@@ -168,57 +173,37 @@ class AddEditActivity : AppCompatActivity() {
             return
         }
 
-        val salonId = editingId
+        // Puts the form details, photo and map pin together before sending them to the presenter.
+        val salon = SalonModel(
+            name = name,
+            location = location,
+            price = price,
+            distanceKm = distance,
+            imageUri = selectedImageUri?.toString(),
+            latitude = selectedLatitude,
+            longitude = selectedLongitude
+        )
 
         try {
-            if (salonId == null || salonId == -1L) {
-                // A new salon starts without a rating or review.
-                val salon = SalonModel(
-                    name = name,
-                    location = location,
-                    price = price,
-                    distanceKm = distance,
-                    personalRating = 0,
-                    personalReview = "",
-                    imageUri = selectedImageUri?.toString(),
-                    latitude = selectedLatitude,
-                    longitude = selectedLongitude
-                )
-
-                AppData.salons.create(salon)
-                Timber.d("Created salon id=${salon.id}")
-                Toast.makeText(this, "Salon created", Toast.LENGTH_SHORT).show()
-            } else {
-                val existingSalon = AppData.salons.findOne(salonId)
-
-                if (existingSalon == null) {
-                    Toast.makeText(this, "Salon not found", Toast.LENGTH_SHORT).show()
-                    finish()
-                    return
+            // The presenter saves the salon and tells the screen which message to show.
+            val message = when (presenter.save(salon, editingId)) {
+                SalonPresenter.SaveResult.CREATED -> {
+                    Timber.d("Created salon id=${salon.id}")
+                    "Salon created"
                 }
 
-                // Keeps the review that was saved through Review a Salon.
-                val salon = SalonModel(
-                    id = salonId,
-                    name = name,
-                    location = location,
-                    price = price,
-                    distanceKm = distance,
-                    visited = existingSalon.visited,
-                    personalRating = existingSalon.personalRating,
-                    personalReview = existingSalon.personalReview,
-                    imageUri = selectedImageUri?.toString(),
-                    latitude = selectedLatitude ?: existingSalon.latitude,
-                    longitude = selectedLongitude ?: existingSalon.longitude
-                )
+                SalonPresenter.SaveResult.UPDATED -> {
+                    Timber.d("Updated salon id=$editingId")
+                    "Salon updated"
+                }
 
-                AppData.salons.update(salon)
-                Timber.d("Updated salon id=${salon.id}")
-                Toast.makeText(this, "Salon updated", Toast.LENGTH_SHORT).show()
+                SalonPresenter.SaveResult.NOT_FOUND -> "Salon not found"
             }
 
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
             finish()
         } catch (e: IllegalArgumentException) {
+            // Keeps the form open so the user can fix the value that caused the error.
             Toast.makeText(
                 this,
                 e.message ?: "Please check the entered values.",
