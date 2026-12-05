@@ -52,5 +52,14 @@
             android:fontFamily="sans-serif-medium"
             android:text="Add Salon"
             android:textColor="?attr/colorPrimary" />
+        <Button
+            android:id="@+id/reviewSalonsButton"
+            android:layout_width="268dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="?attr/colorPrimaryContainer"
+            android:fontFamily="sans-serif-medium"
+            android:text="Review a Salon"
+            android:textColor="?attr/colorPrimary" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -18,6 +18,9 @@
             android:name=".AddEditActivity"
             android:exported="false" />
         <activity
+            android:name=".SalonReviewActivity"
+            android:exported="false" />
+        <activity
             android:name=".MapPickerActivity"
             android:exported="false" />
         <activity

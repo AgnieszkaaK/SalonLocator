@@ -47,6 +47,7 @@
             android:layout_marginBottom="8dp"
             android:text="Select On Map" />
 
+        <!-- Shows distance and price side by side. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -79,6 +80,7 @@
                 android:textStyle="italic" />
         </LinearLayout>
 
+        <!-- Shows the salon photo after it has been selected. -->
         <ImageView
             android:id="@+id/imageViewAdd"
             android:layout_width="match_parent"
@@ -92,39 +94,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Choose Image" />
-
-        <TextView
-            android:id="@+id/ratingLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
-            android:fontFamily="sans-serif-light"
-            android:gravity="center"
-            android:text="Your Rating"
-            android:textSize="18sp"
-            android:textStyle="bold|italic" />
-
-        <RatingBar
-            android:id="@+id/ratingBar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:isIndicator="false"
-            android:numStars="5"
-            android:rating="0"
-            android:stepSize="1" />
-
-        <EditText
-            android:id="@+id/reviewInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"
-            android:fontFamily="sans-serif-light"
-            android:gravity="start|top"
-            android:hint="Write your review"
-            android:inputType="textMultiLine"
-            android:minLines="3"
-            android:textStyle="italic" />
 
         <LinearLayout
             android:layout_width="match_parent"

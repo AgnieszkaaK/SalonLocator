@@ -139,13 +139,15 @@ class SalonListActivity : AppCompatActivity() {
 
     private fun editSalon(salon: SalonModel) {
         Timber.d("Editing salon id=${salon.id}, name=${salon.name}")
+        val destination = if (intent.getBooleanExtra("reviewMode", false)) {
+            SalonReviewActivity::class.java
+        } else {
+            AddEditActivity::class.java
+        }
 
-        val intent =
-            Intent(this, AddEditActivity::class.java)
-
-        intent.putExtra("id", salon.id)
-
-        startActivity(intent)
+        val salonIntent = Intent(this, destination)
+        salonIntent.putExtra("id", salon.id)
+        startActivity(salonIntent)
     }
     private fun deleteSalon(salon: SalonModel) {
 //ai helped me choose alertdialog.builder and explained how the code works
