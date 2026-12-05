@@ -37,6 +37,7 @@ dependencies {
     implementation("com.google.code.gson:gson:2.14.0") // converts objects to JSON and back
     // Displays OpenStreetMap in the app
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    implementation("androidx.drawerlayout:drawerlayout:1.2.0")
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.cardview)

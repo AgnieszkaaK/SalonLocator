@@ -3,7 +3,11 @@ package com.setu.salonlocatorapp
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
+import android.widget.ImageButton
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
+import com.google.android.material.navigation.NavigationView
 import timber.log.Timber
 
 class MainActivity : AppCompatActivity() {
@@ -16,24 +20,36 @@ class MainActivity : AppCompatActivity() {
             Timber.plant(Timber.DebugTree())
         }
 
-        val viewSalonsButton = findViewById<Button>(R.id.viewSalonsButton)
-        val reviewSalonsButton = findViewById<Button>(R.id.reviewSalonsButton)
-        val addSalonButton = findViewById<Button>(R.id.addSalonButton)
+        val drawer = findViewById<DrawerLayout>(R.id.mainDrawer)
+        val navigation = findViewById<NavigationView>(R.id.salonNavigationView)
 
-        viewSalonsButton.setOnClickListener {
-            startActivity(Intent(this, SalonListActivity::class.java))
-        }
-        findViewById<Button>(R.id.viewSalonMapButton).setOnClickListener {
-            startActivity(Intent(this, MapListActivity::class.java))
-        }
-        reviewSalonsButton.setOnClickListener {
-            val reviewListIntent = Intent(this, SalonListActivity::class.java)
-            reviewListIntent.putExtra("reviewMode", true)
-            startActivity(reviewListIntent)
+        findViewById<ImageButton>(R.id.openDrawerButton).setOnClickListener {
+            drawer.openDrawer(GravityCompat.START)
         }
 
-        addSalonButton.setOnClickListener {
-            startActivity(Intent(this, AddEditActivity::class.java))
+        findViewById<Button>(R.id.viewSalonsButton).setOnClickListener {
+            openSalonList()
         }
+
+        navigation.setNavigationItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.drawerViewSalons -> openSalonList()
+                R.id.drawerAddSalon -> startActivity(Intent(this, AddEditActivity::class.java))
+                R.id.drawerReviewSalon -> openSalonList(reviewMode = true)
+                R.id.drawerViewSalonMap -> startActivity(Intent(this, MapListActivity::class.java))
+                else -> return@setNavigationItemSelectedListener false
+            }
+
+            // Closes the drawer so the home screen is clear when the user comes back.
+            drawer.closeDrawer(GravityCompat.START)
+            true
+        }
+    }
+
+    private fun openSalonList(reviewMode: Boolean = false) {
+        // Review mode tells the list to open the review screen when a salon is tapped.
+        val listIntent = Intent(this, SalonListActivity::class.java)
+        listIntent.putExtra("reviewMode", reviewMode)
+        startActivity(listIntent)
     }
 }

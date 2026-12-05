@@ -1,74 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+    android:id="@+id/mainDrawer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground"
-    android:elevation="0dp"
-    tools:context=".MainActivity">
+    android:fitsSystemWindows="true">
 
-    <LinearLayout
+    <FrameLayout
+        android:id="@+id/main"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageButton
+            android:id="@+id/openDrawerButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/open_navigation_menu"
+            android:padding="12dp"
+            app:srcCompat="@drawable/ic_salon_menu"
+            app:tint="?attr/colorOnBackground" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp">
+
+            <TextView
+                android:id="@+id/mainTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-light"
+                android:text="@string/salon_locator_title"
+                android:textColor="?attr/colorOnBackground"
+                android:textSize="36sp"
+                android:textStyle="bold|italic" />
+
+            <Button
+                android:id="@+id/viewSalonsButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:minWidth="240dp"
+                android:minHeight="52dp"
+                android:backgroundTint="?attr/colorPrimaryContainer"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/view_salons"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorOnPrimaryContainer" />
+
+        </LinearLayout>
+    </FrameLayout>
+
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/salonNavigationView"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="47dp"
-        android:layout_marginTop="239dp"
-        android:layout_marginEnd="48dp"
-        android:layout_marginBottom="263dp"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="?attr/colorSurface"
+        app:headerLayout="@layout/salon_drawer_header"
+        app:itemTextColor="?attr/colorOnSurface"
+        app:menu="@menu/salon_drawer_menu" />
 
-        <TextView
-            android:id="@+id/mainTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-light"
-            android:text="Salon Locator"
-            android:textSize="34sp"
-            android:textStyle="bold|italic" />
-
-        <Button
-            android:id="@+id/viewSalonsButton"
-            android:layout_width="268dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="?attr/colorPrimaryContainer"
-            android:fontFamily="sans-serif-medium"
-            android:text="View Salons"
-            android:textColor="?attr/colorPrimary" />
-
-        <Button
-            android:id="@+id/addSalonButton"
-            android:layout_width="268dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:backgroundTint="?attr/colorPrimaryContainer"
-            android:fontFamily="sans-serif-medium"
-            android:text="Add Salon"
-            android:textColor="?attr/colorPrimary" />
-        <Button
-            android:id="@+id/viewSalonMapButton"
-            android:layout_width="268dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:backgroundTint="?attr/colorPrimaryContainer"
-            android:fontFamily="sans-serif-medium"
-            android:text="View Salon Map"
-            android:textColor="?attr/colorPrimary" />
-        <Button
-            android:id="@+id/reviewSalonsButton"
-            android:layout_width="268dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:backgroundTint="?attr/colorPrimaryContainer"
-            android:fontFamily="sans-serif-medium"
-            android:text="Review a Salon"
-            android:textColor="?attr/colorPrimary" />
-    </LinearLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.drawerlayout.widget.DrawerLayout>
