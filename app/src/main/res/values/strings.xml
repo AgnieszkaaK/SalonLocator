@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">SalonLocatorApp</string>
+    <string name="view_salons">View Salons</string>
+    <string name="add_salon">Add Salon</string>
+    <string name="review_a_salon">Review a Salon</string>
+    <string name="view_salon_map">View Salon Map</string>
+    <string name="open_navigation_menu">Open navigation menu</string>
+    <string name="salon_locator_title">Salon Locator</string>
 </resources>
