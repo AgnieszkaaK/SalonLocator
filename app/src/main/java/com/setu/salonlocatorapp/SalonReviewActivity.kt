@@ -13,6 +13,7 @@ class SalonReviewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_salon_review)
 
+        // The list passes the ID of the salon that was tapped.
         val salonId = intent.getLongExtra("id", -1L)
         val salon = AppData.salons.findOne(salonId)
 
@@ -25,12 +26,12 @@ class SalonReviewActivity : AppCompatActivity() {
         val ratingInput = findViewById<RatingBar>(R.id.reviewRatingInput)
         val reviewInput = findViewById<EditText>(R.id.reviewTextInput)
 
-        // Shows the review already saved for this salon
+        // Fill in the stars and text from the last saved review.
         ratingInput.rating = salon.personalRating.toFloat()
         reviewInput.setText(salon.personalReview)
 
         findViewById<Button>(R.id.saveReviewButton).setOnClickListener {
-            // Updates the rating and review on the existing salon
+            // Copy the salon so changing the review keeps its other details.
             val updatedSalon = salon.copy(
                 personalRating = ratingInput.rating.toInt(),
                 personalReview = reviewInput.text.toString().trim()
@@ -44,6 +45,7 @@ class SalonReviewActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.backFromReviewButton).setOnClickListener {
+            // Any changes made on this screen are discarded when Back is tapped.
             finish()
         }
     }

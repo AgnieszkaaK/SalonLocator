@@ -1,24 +1,23 @@
 package com.setu.salonlocatorapp.models
 
-import java.util.concurrent.atomic.AtomicLong
-import timber.log.Timber
 import android.content.Context
-import java.io.File
 import com.google.gson.Gson
-//based on SalonMemStore
+import timber.log.Timber
+import java.io.File
+import java.util.concurrent.atomic.AtomicLong
 
+// Based on SalonMemStore, with a JSON file to keep salons between app launches.
 class SalonJSONStore(context: Context) : SalonStore {
 
-    private val gson = Gson()// converts salon objects to JSON and back
+    private val gson = Gson()
 
-
-    // the file used to save salons in the app's internal storage
+    // Keep salons.json in the app's private files folder.
     private val file = File(context.filesDir, "salons.json")
-//filesDir gives folder for app to save its private files
     private val salons = ArrayList<SalonModel>()
     private val lastId = AtomicLong(0L)
 
-    init { // runs when the store is created and loads any saved salons
+    init {
+        // Load any saved salons as soon as the store is created.
         load()
     }
 
@@ -28,6 +27,8 @@ class SalonJSONStore(context: Context) : SalonStore {
 
     override fun create(salon: SalonModel) {
         salon.validate()
+
+        // Give the new salon the next available ID before saving it.
         salon.id = lastId.incrementAndGet()
         salons.add(salon)
         save()
@@ -49,10 +50,11 @@ class SalonJSONStore(context: Context) : SalonStore {
             foundSalon.personalReview = salon.personalReview
             foundSalon.imageUri = salon.imageUri
 
-            // Keeps the new map location when an existing salon is edited.
+            // Save both coordinates so the map shows the new pin after a restart.
             foundSalon.latitude = salon.latitude
             foundSalon.longitude = salon.longitude
             save()
+
             Timber.d("JSON store: updated salon id=${salon.id}")
             true
         } else {
@@ -72,31 +74,25 @@ class SalonJSONStore(context: Context) : SalonStore {
             false
         }
     }
+
     private fun save() {
-
-        // converts the current salon list into JSON text
+        // Turn the whole list into JSON and replace the old file contents.
         val json = gson.toJson(salons)
-
-        // writes the text to salons.json, replacing its previous contents
         file.writeText(json)
     }
-    private fun load() {
 
-        // there is no saved file when the app is first used
+    private fun load() {
+        // On the first launch, the list starts empty because there's no saved file yet.
         if (!file.exists()) {
             return
         }
 
-        // reads the JSON text from the file
+        // Turn the saved JSON back into salon objects so the list can show them again.
         val json = file.readText()
-
-        // converts the JSON text back into salon objects
         val savedSalons = gson.fromJson(json, Array<SalonModel>::class.java)
-
-        // puts the saved salons into our list
         salons.addAll(savedSalons)
 
-        // finds the highest saved ID so new salons get a different ID
+        // Start from the highest saved ID so a new salon doesn't reuse an existing ID.
         for (salon in salons) {
             if (salon.id > lastId.get()) {
                 lastId.set(salon.id)
@@ -104,10 +100,7 @@ class SalonJSONStore(context: Context) : SalonStore {
         }
     }
 
-
     override fun findOne(id: Long): SalonModel? {
         return salons.find { salon -> salon.id == id }
-
     }
-
 }
