@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
         android:id="@+id/drawerViewSalons"
@@ -16,5 +16,10 @@
     <item
         android:id="@+id/drawerViewSalonMap"
         android:title="@string/view_salon_map" />
-
+    <group android:id="@+id/drawerPreferences">
+        <item
+            android:id="@+id/drawerDarkMode"
+            android:title="@string/dark_mode"
+            app:actionLayout="@layout/drawer_dark_mode_switch" />
+    </group>
 </menu>
