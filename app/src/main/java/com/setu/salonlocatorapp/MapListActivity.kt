@@ -2,6 +2,7 @@ package com.setu.salonlocatorapp
 
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -15,8 +16,6 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
-import android.widget.Button
-
 
 class MapListActivity : AppCompatActivity() {
 
@@ -32,6 +31,7 @@ class MapListActivity : AppCompatActivity() {
         Configuration.getInstance().userAgentValue = packageName
         setContentView(R.layout.activity_map_list)
 
+        // Keep the map and buttons clear of the phone's status and navigation bars.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -42,9 +42,11 @@ class MapListActivity : AppCompatActivity() {
         salonName = findViewById(R.id.mapTitleText)
         salonLocation = findViewById(R.id.mapDescText)
         salonPhoto = findViewById(R.id.mapImageView)
+
         findViewById<Button>(R.id.backFromMapButton).setOnClickListener {
             finish()
         }
+
         mapView.setTileSource(TileSourceFactory.MAPNIK)
         mapView.setMultiTouchControls(true)
         mapView.overlays.add(CopyrightOverlay(this))
@@ -56,7 +58,7 @@ class MapListActivity : AppCompatActivity() {
         var firstPoint: GeoPoint? = null
 
         for (salon in AppData.salons.findAll()) {
-            // Skips salons that don't have a saved map location yet.
+            // A salon needs both coordinates before it can have a pin.
             val latitude = salon.latitude ?: continue
             val longitude = salon.longitude ?: continue
             val point = GeoPoint(latitude, longitude)
@@ -70,7 +72,7 @@ class MapListActivity : AppCompatActivity() {
             marker.title = salon.name
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 
-            // Shows the salon details when its pin is tapped.
+            // Tapping a pin updates the details panel below the map.
             marker.setOnMarkerClickListener { _, _ ->
                 showSalonDetails(salon)
                 true
@@ -79,7 +81,7 @@ class MapListActivity : AppCompatActivity() {
             mapView.overlays.add(marker)
         }
 
-        // Opens near the first saved salon or defaults to Waterford.
+        // Start at the first saved pin. If there are no pins yet, start in Waterford.
         mapView.controller.setZoom(17.0)
         mapView.controller.setCenter(firstPoint ?: GeoPoint(52.245954, -7.139539))
         mapView.invalidate()
@@ -89,7 +91,7 @@ class MapListActivity : AppCompatActivity() {
         salonName.text = salon.name
         salonLocation.text = salon.location
 
-        // Shows the gallery icon when this salon doesn't have a photo.
+        // Clear the last photo if the salon that was tapped has none.
         val photoUri = salon.imageUri
         if (photoUri.isNullOrBlank()) {
             salonPhoto.setImageDrawable(null)
@@ -109,6 +111,7 @@ class MapListActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        // Release the map's resources when this screen closes.
         mapView.onDetach()
         super.onDestroy()
     }
@@ -116,7 +119,7 @@ class MapListActivity : AppCompatActivity() {
     override fun onLowMemory() {
         super.onLowMemory()
 
-        // Clears cached map tiles when Android is low on memory.
+        // Free up memory by clearing the cached map tiles.
         mapView.tileProvider.clearTileCache()
         mapView.invalidate()
     }

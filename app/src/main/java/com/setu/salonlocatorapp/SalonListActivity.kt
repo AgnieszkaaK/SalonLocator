@@ -2,85 +2,70 @@ package com.setu.salonlocatorapp
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CompoundButton
+import android.widget.Spinner
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.setu.salonlocatorapp.models.SalonModel
-import androidx.appcompat.app.AlertDialog
 import timber.log.Timber
-import android.widget.CompoundButton //works with switch button
-import android.widget.Spinner
-import android.widget.ArrayAdapter
-import android.view.View
-import android.widget.AdapterView
-
 
 class SalonListActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: SalonAdapter
-    private lateinit var ratingFilterSwitch: CompoundButton //adapter declarations
-    private lateinit var sortSpinner: Spinner //dropdown sorting spiinner
+    private lateinit var ratingFilterSwitch: CompoundButton
+    private lateinit var sortSpinner: Spinner
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_salon_list)
 
-        setContentView(R.layout.activity_salon_list) //loads salon list from XML layout
+        recyclerView = findViewById(R.id.SalonRecyclerView)
+        sortSpinner = findViewById(R.id.sortSpinner)
 
-        recyclerView =
-            findViewById(R.id.SalonRecyclerView) //connects the variable to recycler view that displays salon cards
-
-        sortSpinner =
-            findViewById(R.id.sortSpinner) //connects variable to the spinner dropdown
-        val sortOptions = listOf( //options in the drop down
-                "Sort by",
-        "Name: A–Z",
-        "Rating: highest first"
+        val sortOptions = listOf(
+            "Sort by",
+            "Name: A–Z",
+            "Rating: highest first"
         )
 
-
-        val sortAdapter = ArrayAdapter( //adapater created to display sort options
+        val sortAdapter = ArrayAdapter(
             this,
-            android.R.layout.simple_spinner_item, //androids layout for selected option
+            android.R.layout.simple_spinner_item,
             sortOptions
         )
-// dropdown layout for the choices shown when tapped
-        sortAdapter.setDropDownViewResource(
-            android.R.layout.simple_spinner_dropdown_item
-        )
-
+        sortAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         sortSpinner.adapter = sortAdapter
 
-        // Refreshes the salon list when a sorting option is selected.
-        sortSpinner.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-
-                override fun onItemSelected(
-                    parent: AdapterView<*>?,
-                    view: View?,
-                    position: Int,
-                    id: Long
-                ) {
-                    refreshSalons()
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {
-                    // No action needed when nothing is selected.
-                }
+        // Changing the sort order or the rating switch refreshes the same list.
+        sortSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                refreshSalons()
             }
-        ratingFilterSwitch =
-            findViewById(R.id.ratingFilterSwitch) //connects the variable to the rating filter switch
 
-        // refreshes the list when the switch is turned on or off
-        ratingFilterSwitch.setOnCheckedChangeListener { buttonView, isChecked -> //only runs code when the switch is used
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        ratingFilterSwitch = findViewById(R.id.ratingFilterSwitch)
+        ratingFilterSwitch.setOnCheckedChangeListener { _, _ ->
             refreshSalons()
         }
+
+        // A tap opens the salon. Holding the card brings up the delete prompt.
         adapter = SalonAdapter(
             salons = AppData.salons.findAll(),
-
             listener = object : OnSalonListener {
-
                 override fun onSalonClick(salon: SalonModel) {
                     editSalon(salon)
                 }
@@ -92,78 +77,71 @@ class SalonListActivity : AppCompatActivity() {
             }
         )
 
-        recyclerView.layoutManager =
-            LinearLayoutManager(this)
-
+        recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
 
-        val returnButton =
-            findViewById<Button>(R.id.returnButton) //finds the back to menu in the layout
-
+        val returnButton = findViewById<Button>(R.id.returnButton)
         returnButton.setOnClickListener {
-            startActivity(
-                Intent(this, MainActivity::class.java)
-            )
+            startActivity(Intent(this, MainActivity::class.java))
         }
     }
 
     override fun onResume() {
         super.onResume()
 
-        if (::adapter.isInitialized) { //checjk if adapter has been made
-            refreshSalons() //updates list using current filkter
+        // Pick up any changes made on the edit or review screen when the user comes back.
+        if (::adapter.isInitialized) {
+            refreshSalons()
         }
     }
+
     private fun refreshSalons() {
         val salons = AppData.salons.findAll()
 
-        // Keeps only ratings of 4 or 5 when the filter is enabled.
-        val filteredSalons =
-            if (ratingFilterSwitch.isChecked) {
-                salons.filter { it.personalRating >= 4 }
-            } else {
-                salons
-            }
+        // With the filter on, only salons rated four stars or higher are shown.
+        val filteredSalons = if (ratingFilterSwitch.isChecked) {
+            salons.filter { it.personalRating >= 4 }
+        } else {
+            salons
+        }
 
+        // Sort the filtered list. The default option keeps the order from the salon store.
+        val sortedSalons = when (sortSpinner.selectedItemPosition) {
+            1 -> filteredSalons.sortedBy { it.name.lowercase() }
+            2 -> filteredSalons.sortedByDescending { it.personalRating }
+            else -> filteredSalons
+        }
 
-// Sorts only when the user chooses a sorting option.
-        val sortedSalons =
-            when (sortSpinner.selectedItemPosition) {
-                1 -> filteredSalons.sortedBy { it.name.lowercase() }
-                2 -> filteredSalons.sortedByDescending { it.personalRating }
-                else -> filteredSalons
-            }
-
-        adapter.updateSalons(sortedSalons) //update the view with new salons
+        adapter.updateSalons(sortedSalons)
     }
 
     private fun editSalon(salon: SalonModel) {
         Timber.d("Editing salon id=${salon.id}, name=${salon.name}")
+
+        // The menu option used to open the list decides which screen a tap opens.
         val destination = if (intent.getBooleanExtra("reviewMode", false)) {
             SalonReviewActivity::class.java
         } else {
             AddEditActivity::class.java
         }
 
+        // Pass the ID so the next screen knows exactly which salon was tapped.
         val salonIntent = Intent(this, destination)
         salonIntent.putExtra("id", salon.id)
         startActivity(salonIntent)
     }
+
     private fun deleteSalon(salon: SalonModel) {
-//ai helped me choose alertdialog.builder and explained how the code works
-
-        AlertDialog.Builder(this) // creates the dialog for the activity
-            .setTitle("Delete salon?") // sets the question
-            .setMessage("Delete ${salon.name}?") //sets the question under with salon name
-            .setPositiveButton("Delete") { dialog, button -> // runs the existing delete and refresh code only when delete is tapped
-// "dialog, button" are required but not needed by the delete code because the button knows what to do
+        // AI helped with choosing AlertDialog.Builder and explaining the confirmation callbacks.
+        AlertDialog.Builder(this)
+            .setTitle("Delete salon?")
+            .setMessage("Delete ${salon.name}?")
+            .setPositiveButton("Delete") { _, _ ->
+                // Keep the current filter and sort order when refreshing after a delete.
                 AppData.salons.delete(salon.id)
-
-             //   adapter.updateSalons(              previous refreshing screen
-               //     AppData.salons.findAll() )
-                refreshSalons() //updates list using current filter
+                refreshSalons()
             }
-            .setNegativeButton("Cancel", null) //cancels dialog without changin anything
-            .show() //displays it
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 }
